@@ -13,7 +13,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   if (hit) return privately(hit)
 
   const store = await locals.hub.store(project.id)
-  const file = store ? await store.media(path).catch(() => null) : null
+  const file = store ? await store.media(`media/${path}`).catch(() => null) : null
   if (!file) return new Response('Not found', { status: 404 })
   // The edge copy must be public for the Cache API to keep it; browsers only get a private one.
   const res = new Response(file.bytes, {

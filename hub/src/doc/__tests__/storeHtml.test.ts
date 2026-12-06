@@ -60,6 +60,7 @@ describe('store-relative references', () => {
     expect(resolveStoreUrl('../plans/20260924-shop.md#tasks', 'dinar', 'reports/x.md')).toBe('/p/dinar/plan/20260924-shop#tasks')
     expect(resolveStoreUrl('https://example.com/a.png', 'dinar', 'reports/x.md')).toBe('https://example.com/a.png')
     expect(resolveStoreUrl('#anchor', 'dinar', 'reports/x.md')).toBe('#anchor')
+    expect(resolveStoreUrl('shots/a.png', 'dinar', 'designs/page.md')).toBe('/api/p/dinar/file/designs/shots/a.png')
     expect(resolveStoreUrl('../secrets/key.txt', 'dinar', 'reports/x.md')).toBe('../secrets/key.txt')
   })
 })

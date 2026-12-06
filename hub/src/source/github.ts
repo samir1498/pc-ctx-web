@@ -117,11 +117,11 @@ async function fetchRawBlob(ref: RepoRef, meter: Meter, oid: string): Promise<st
   return res.text()
 }
 
-/** A picture under the store's media/ folder. */
+/** A picture or file anywhere in the store, by its store-relative path. */
 export async function fetchMedia(ref: RepoRef, meter: Meter, path: string): Promise<MediaFile | null> {
   if (!MEDIA_PATH_RE.test(path) || path.includes('..')) return null
   meter.github++
-  const full = repoPath(ref, `media/${path}`)
+  const full = repoPath(ref, path)
   const url = `${apiRoot(ref)}/repos/${ref.owner}/${ref.repo}/contents/${full.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref.branch)}`
   const res = await fetch(url, { headers: { Authorization: `Bearer ${ref.token}`, Accept: 'application/vnd.github.raw+json', 'User-Agent': UA } })
   if (res.status === 404) return null
