@@ -767,8 +767,15 @@ def scrub_text(text):
     return SECRET_RE.sub("", text)
 
 
+# Built by this script from tags, slugs and repo names, never free text; the token
+# pattern would eat their long path runs ("https://github..5.1", "/p/dinar/reports/x" -> "/").
+STRUCTURAL_KEYS = {"href", "link", "slug", "id", "tag"}
+
+
 def scrub(value, names):
     """Every string with the people's names swapped for 'the owner' and risky text dropped."""
+    if isinstance(value, dict):
+        return {k: v if k in STRUCTURAL_KEYS and isinstance(v, str) else scrub(v, names) for k, v in value.items()}
     if isinstance(value, str):
         value = scrub_text(value)
         for n in names:
@@ -776,8 +783,6 @@ def scrub(value, names):
         return value
     if isinstance(value, list):
         return [scrub(v, names) for v in value]
-    if isinstance(value, dict):
-        return {k: scrub(v, names) for k, v in value.items()}
     return value
 
 
