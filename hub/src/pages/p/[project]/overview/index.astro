@@ -30,9 +30,9 @@ const GRID = 'lg:grid lg:grid-cols-[17rem_minmax(0,1fr)_4.5rem_5.5rem_3rem] lg:i
     <Legend slot="right" />
     <div class:list={[GRID, 'eyebrow hidden pb-1 pt-3']}>
       <span>Product</span>
-      <div class="relative mr-2 h-4">
+      <div class="relative mr-2 h-4" data-axis>
         {axis.months.map((m) => <span class="absolute top-0" style={{ left: `${m.at}%` }}>{m.label}</span>)}
-        <span class="absolute -right-2 top-0">today</span>
+        <span class="absolute -right-2 top-0" data-today>today</span>
       </div>
       <span class="text-right">Latest</span><span class="text-right">Customers</span><span class="text-right">Dots</span>
     </div>
@@ -92,3 +92,18 @@ const GRID = 'lg:grid lg:grid-cols-[17rem_minmax(0,1fr)_4.5rem_5.5rem_3rem] lg:i
     </Section>
   </div>
 </HubLayout>
+
+<script>
+  // The axis track is fluid, so only the browser knows which month labels run into "today": hide those, at any width.
+  const axis = document.querySelector<HTMLElement>('[data-axis]')
+  const today = axis?.querySelector<HTMLElement>('[data-today]')
+  const fit = () => {
+    if (!axis || !today) return
+    const months = [...axis.querySelectorAll<HTMLElement>('span:not([data-today])')]
+    for (const m of months) m.style.visibility = ''
+    const edge = today.getBoundingClientRect().left - 6
+    for (const m of months) if (m.getBoundingClientRect().right > edge) m.style.visibility = 'hidden'
+  }
+  fit()
+  new ResizeObserver(fit).observe(axis ?? document.body)
+</script>
